@@ -258,6 +258,7 @@
   ansible.builtin.pip:
     name: huggingface_hub[cli]
     virtualenv: "{{ huggingface_venv_path }}"
+    state: latest
   tags:
     - "huggingface-cli"
     - "ai"
