@@ -86,7 +86,7 @@ models:
   # Synthesizers -
   #
 
-  gemma-4b:
+  gemma-3-4b:
     ttl: 60
     cmd: |
       llama-server --port ${PORT} \
