@@ -86,13 +86,34 @@ models:
   # Synthesizers -
   #
 
-  gemma-3-4b:
-    ttl: 60
+  gemma-3-4b-t0:
     cmd: |
       llama-server --port ${PORT} \
         -hf unsloth/gemma-3-4b-it-GGUF:q4_k_m \
-        -c 4096 \
-        -ngl 99
+        -c 2048 \
+        -np 1 \
+        -ngl 24 \
+        -fa on \
+        --cache-type-k q8_0 \
+        --cache-type-v q8_0 \
+        --temp 0 \
+        --repeat-penalty 1.0
+
+  gemma-3-4b-t1:
+    cmd: |
+      llama-server --port ${PORT} \
+        -hf unsloth/gemma-3-4b-it-GGUF:q4_k_m \
+        -c 2048 \
+        -np 1 \
+        -ngl 24 \
+        -fa on \
+        --cache-type-k q8_0 \
+        --cache-type-v q8_0 \
+        --temp 1.0 \
+        --top-k 64 \
+        --top-p 0.95 \
+        --min-p 0.01 \
+        --repeat-penalty 1.0
 
   qwen-2.5-3b:
     ttl: 60
