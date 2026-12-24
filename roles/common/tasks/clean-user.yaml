@@ -1,15 +1,52 @@
 ---
-- name: "Remove AppImage-Launcher generated desktop entries (appimagekit_*)"
-  ansible.builtin.command: rm -f ~/.local/share/applications/appimagekit_*
-  changed_when: false
+# Cleanup after the old AppImage installations, which used a mix of get_url
+# downloads and AppImage-Launcher. The AppImages are now managed by the
+# community.general.appimage module.
+
+- name: "remove AppImage-Launcher generated desktop entries (appimagekit_*)"
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: absent
+  with_fileglob:
+    - "~/.local/share/applications/appimagekit_*"
   tags:
     - "clean"
     - "appimage"
     - "common"
-- name: "Remove old duplicated AppImage versions from ~/Applications (keep only latest)"
-  ansible.builtin.command: |
-    ls -1t ~/Applications/*.AppImage | tail -n +2 | xargs rm -f
-  changed_when: false
+
+- name: "remove old versioned AppImage files (installed by get_url before the appimage module)"
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: absent
+  with_fileglob:
+    - "~/Applications/Cursor-*.AppImage"
+    - "~/Applications/cursor-*.AppImage"
+    - "~/Applications/VSCodium-*.AppImage"
+    - "~/Applications/Obsidian-*.AppImage"
+    - "~/Applications/signal.AppImage"
+  tags:
+    - "clean"
+    - "appimage"
+    - "common"
+
+- name: "remove Signal signing cruft (GPG verification is no longer used)"
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: absent
+  loop:
+    - "~/Applications/signal.asc"
+    - "~/Applications/signal.AppImage.gpg"
+  tags:
+    - "clean"
+    - "appimage"
+    - "common"
+
+- name: "remove stale paseo hash-named binary (now installed as 'paseo' by the appimage module)"
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: absent
+  with_fileglob:
+    - "~/Applications/paseo_*"
   tags:
     - "clean"
     - "appimage"
