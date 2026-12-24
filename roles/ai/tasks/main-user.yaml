@@ -151,57 +151,12 @@
 # 2. llama-swap Installation & Setup
 # ==========================================
 
-# - name: Ensure Go and Node.js toolchains are installed for building llama-swap and UI
-#   become: true
-#   ansible.builtin.apt:
-#     name:
-#       - golang-go
-#       - nodejs
-#       - npm
-#     state: present
-#     update_cache: true
-#   tags:
-#     - llama-swap
-#     - ai
-
-- name: Clone or update the llama-swap git repository
-  ansible.builtin.git:
-    repo: 'https://github.com/mostlygeek/llama-swap.git'
-    dest: "{{ llama_swap_source_directory }}"
-    version: main
-    update: true
-  register: llama_swap_git
-  tags:
-    - llama-swap
-    - ai
-
-- name: Check if llama-swap binary already exists in local path
-  ansible.builtin.stat:
-    path: "{{ llama_swap_bin_directory }}/llama-swap"
-  register: swap_binary_stat
-  tags:
-    - llama-swap
-    - ai
-
-- name: Build llama-swap UI frontend assets
-  ansible.builtin.command:
-    cmd: "{{ item }}"
-    chdir: "{{ llama_swap_source_directory }}/ui"
-  loop:
-    - "npm install"
-    - "npm run build"
-  when: llama_swap_git.changed or not swap_binary_stat.stat.exists
-  changed_when: true
-  tags:
-    - llama-swap
-    - ai
-
-- name: Build and install llama-swap binary with embedded UI
-  ansible.builtin.command:
-    cmd: "go build -tags embed_ui -o {{ llama_swap_bin_directory }}/llama-swap"
-    chdir: "{{ llama_swap_source_directory }}"
-  when: llama_swap_git.changed or not swap_binary_stat.stat.exists
-  changed_when: true
+- name: Install llama-swap
+  community.general.golang_package:
+    name: "github.com/mostlygeek/llama-swap"
+    state: "latest"
+  environment:
+    GOBIN: /home/smoyer1/.local/bin
   tags:
     - llama-swap
     - ai
