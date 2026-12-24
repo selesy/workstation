@@ -22,11 +22,12 @@
     - "appimage"
 
 - name: "install Codium as AppImage"
-  ansible.builtin.get_url:
-    url: "{{ codium_appimage_url }}"
-    checksum: "{{ codium_appimage_checksum }}"
-    dest: "{{ user_appimage_directory }}"
-    mode: "0755"
+  community.general.appimage:
+    name: codium
+    install_dir: "{{ user_appimage_directory }}"
+    url: "https://github.com/{{ codium_org }}/{{ codium_repo }}/releases/download/{{ codium_version }}/{{ codium_file }}"
+    state: present
+    asset_name: "{{ codium_file }}"
   tags:
     - "codium"
     - "ide"
@@ -35,7 +36,7 @@
 
 - name: create an unversioned symlink
   file:
-    src: "{{ user_appimage_directory }}/{{ codium_file }}"
+    src: "{{ user_appimage_directory }}/codium"
     dest: "~/.local/bin/codium"
     state: "link"
   tags:

@@ -12,6 +12,40 @@
     - "cline"
     - "ai"
 
+  #
+  # PiG (Pi-in-Go)
+  #
+
+- name: "Install pig executable"
+  community.general.golang_package:
+    name: "github.com/Pi-in-Go/PiG/cmd/pig"
+    state: "latest"
+  environment:
+    GOBIN: /home/smoyer1/.local/bin
+  tags:
+    - "pig"
+    - "ai"
+
+- name: "Create symlink from pi to pig executable"
+  ansible.builtin.file:
+    src: "/home/smoyer1/.local/bin/pig"
+    dest: "/home/smoyer1/.local/bin/pi"
+    state: "link"
+    mode: "0777"
+  tags:
+    - "pig"
+    - "ai"
+
+- name: "Create symlink from pi configuration to pig configuration"
+  ansible.builtin.file:
+    src: "/home/smoyer1/.pig"
+    dest: "/home/smoyer1/.pi"
+    state: "link"
+    mode: "06444"
+  tags:
+    - "pig"
+    - "ai"
+
 # Install llama.cpp and llama-swap
 # https://gemini.google.com/app/067d20586c569a63
 
@@ -270,4 +304,20 @@
     state: link
   tags:
     - "huggingface-cli"
+    - "ai"
+
+#
+# Paseo
+#
+
+- name: "Install the Paseo AppImage"
+  community.general.appimage:
+    name: paseo
+    install_dir: "{{ user_appimage_directory }}"
+    url: https://github.com/getpaseo/paseo/releases
+    state: latest
+    asset_name: "*x86_64.AppImage"
+  tags:
+    - "paseo"
+    - "appimage"
     - "ai"
