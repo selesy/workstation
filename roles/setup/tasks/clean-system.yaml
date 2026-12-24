@@ -13,3 +13,17 @@
     name: "ansible"
     state: "absent"
     remove: yes
+
+# Remove AppImage-Launcher, which is replaced by the community.general.appimage module.
+# Its daemon (appimagelauncherd) creates a new appimagekit_* desktop entry for every
+# AppImage it sees, including the ones installed by the appimage module - that's what
+# caused the duplicate menu items.
+
+- name: "remove the appimagelauncher package"
+  apt:
+    name: "appimagelauncher"
+    state: "absent"
+    purge: "yes"
+  tags:
+  - "appimage"
+  - "clean"

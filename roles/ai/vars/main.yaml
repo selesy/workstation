@@ -16,3 +16,5 @@ llama_swap_bin_directory: "~/.local/bin"
 systemd_user_dir: "~/.config/systemd/user"
 
 huggingface_venv_path: "{{ ansible_env.HOME }}/.local/share/huggingface-env"
+user_appimage_directory: "~/Applications"
+

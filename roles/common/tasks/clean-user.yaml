@@ -1,1 +1,16 @@
 ---
+- name: "Remove AppImage-Launcher generated desktop entries (appimagekit_*)"
+  ansible.builtin.command: rm -f ~/.local/share/applications/appimagekit_*
+  changed_when: false
+  tags:
+    - "clean"
+    - "appimage"
+    - "common"
+- name: "Remove old duplicated AppImage versions from ~/Applications (keep only latest)"
+  ansible.builtin.command: |
+    ls -1t ~/Applications/*.AppImage | tail -n +2 | xargs rm -f
+  changed_when: false
+  tags:
+    - "clean"
+    - "appimage"
+    - "common"
