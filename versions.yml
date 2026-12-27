@@ -1,0 +1,151 @@
+---
+# File: roles/postman/vars/main.yml
+# https://dl.pstmn.io/download/version/5.0.0/linux64
+
+#Ansible
+ansible_minimum_version: 2.6.0
+
+#Apache Studio
+studio_version: 2.0.0
+studio_build: 20210717-M17
+
+#asdf managed tool versions
+act_version: latest
+ant_version: latest
+asdf_version: v0.10.2
+awscli_version: latest
+aws_vault_version: latest
+bazel_version: latest
+chezmoi_version: latest
+direnv_version: latest
+github_cli_version: latest
+golang_version: "1.22.5"
+golangci_lint_version: latest
+gomigrate_version: latest
+gradle_version: latest
+grpcurl_version: latest
+helm_version: latest
+java_version: openjdk-17.0.2
+jq_version: latest
+k6_version: latest
+k9s_version: latest
+kind_version: latest
+ko_version: 0.12.0
+krew_version: latest
+kubectl_version: latest
+kubeseal_version: 0.18.2
+kustomize_version: latest
+linkerd_version: 2.12.0
+mage_version: latest
+make_version: latest
+maven_version: latest
+minikube_version: latest
+nancy_version: latest
+nodejs_version: latest
+op_cli_version: latest
+protoc_version: latest
+protoc_gen_version: latest
+protoc_gen_grpc_version: latest
+semver_version: latest
+skaffold_version: latest
+sops_version: latest
+swag_version: 1.16.2
+terraform_version: latest
+terragrunt_version: latest
+tflint_version: latest
+yq_version: latest
+
+#go manaaged tool versions
+delve_version: latest
+errcheck_version: latest
+git_bug_version: latest
+go_header_version: latest
+go_mutesting_version: latest
+go_wrk_version: 0.9
+gocomplete_version: latest
+gokart_version: latest
+gopkgs_version: latest
+gopls_version: latest
+govulncheck_version: latest
+gremlins_version: latest
+impl_version: latest
+lichen_version: latest
+oapi_codegen_version: latest
+pprof_version: latest
+protolint_version: latest
+revgrep_version: latest
+staticcheck_version: 2022.1
+
+#BurpSuite
+burp_version: latest
+
+#dbeaver
+dbeaver_version: latest
+
+#Containerization
+istio_version: 1.14.3
+istio_checksum: "sha256:f5e2fbd1b15433fbf9597ee2818e837d221c45714a24f3aa392a46e0e1384eb4"
+kail_version: 0.15.0
+stern_version: 1.21.0
+stern_checksum: "sha256:18bb5afa0426d1ca2e975bee2a04037378d99ffdda6e3383a575ad28d5c2d04d"
+fluxctl_version: "1.25.4"
+
+#Eclipse
+eclipse_version: 2022-09
+eclipse_sr: R
+lombok_version: 1.18.24
+eclim_version: 2.21.0
+
+#FireFox
+firefox_de_version: 128.0b3
+firefox_de_language: en-US
+
+#Chrome
+chrome_version: stable_current
+
+#Java
+java_legacy_version: 17
+
+#JMeter
+jmeter_version: 5.4.3
+jmeter_checksum: "sha512:e88802cc0dfcd6a2c8554911ae4574d7cfafcc8c6be6ade810b4677b7351831b0680d81cf2b0fb5bb4b9b3cf437528a044d7da74214a1bee351b273dbb53e439"
+plugins_manager_version: 1.7
+
+#Micro
+micro_version: 2.0.10
+
+#Netbeans
+netbeans_version: 13
+
+# NodeJS
+nodejs_legacy_version: 16.x
+nodejs_legacy_repo: node_{{ nodejs_version }}
+
+#Pencil
+pencil_version: 3.1.0.ga
+
+#Postman
+postman_version: 9.25.2
+
+#RatPoison
+
+# RFC CLI browser
+rfc_version: 0.2.6
+
+#SoapUI
+soapui_version: 5.7.0
+
+#SpotBugs
+spotbugs_version: 4.7.1
+
+#SQLMap
+sqlmap_version: 1.6.8
+
+#Umlet
+umlet_major_version: 15
+umlet_minor_version: 0
+umlet_bug_version: 0
+umlet_version: "{{ umlet_major_version }}.{{ umlet_minor_version }}.{{ umlet_bug_version }}"
+
+#Zaproxy
+zaproxy_version: 2.11.1
