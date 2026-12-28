@@ -161,12 +161,86 @@
 # 2. llama-swap Installation & Setup
 # ==========================================
 
-- name: Install llama-swap
-  community.general.golang_package:
-    name: "github.com/mostlygeek/llama-swap"
-    state: "latest"
-  environment:
-    GOBIN: /home/smoyer1/.local/bin
+- name: Define llama-swap release variables
+  set_fact:
+    llama_swap_key: "llama-swap"
+    llama_swap_title: "llama-swap"
+    llama_swap_project: "mostlygeek/llama-swap"
+    llama_swap_artifact: "llama-swap_latest_linux_amd64.tar.gz"
+  tags:
+    - llama-swap
+    - ai
+
+- name: Resolve llama-swap latest release tag
+  uri:
+    url: "https://github.com/{{ llama_swap_project }}/releases/latest"
+    method: GET
+    follow_redirects: none
+    status_code: 302
+  register: redirect_result
+  changed_when: false
+  tags:
+    - llama-swap
+    - ai
+
+- name: Extract llama-swap version number
+  set_fact:
+    llama_swap_version: "{{ redirect_result.location | regex_replace('^.*/v', '') }}"
+  changed_when: false
+  tags:
+    - llama-swap
+    - ai
+
+- name: Update artifact filename with resolved version
+  set_fact:
+    llama_swap_artifact: "llama-swap_{{ llama_swap_version }}_linux_amd64.tar.gz"
+  changed_when: false
+  tags:
+    - llama-swap
+    - ai
+
+- name: Check if llama-swap is already installed at latest version
+  stat:
+    path: "/opt/{{ llama_swap_key }}/{{ llama_swap_version }}/llama-swap"
+  register: swap_binary_stat
+  changed_when: false
+  tags:
+    - llama-swap
+    - ai
+
+- name: Download and install llama-swap release
+  block:
+    - name: Calculate installation directories
+      set_fact:
+        llama_swap_install_dir: "/opt/{{ llama_swap_key }}"
+        llama_swap_final_dir: "/opt/{{ llama_swap_key }}/{{ llama_swap_version }}"
+        llama_swap_tar_dir: "/opt/{{ llama_swap_key }}"
+    - name: Create installation directory
+      file:
+        path: "{{ llama_swap_tar_dir }}"
+        state: directory
+        mode: '0755'
+    - name: Download and unarchive llama-swap {{ llama_swap_version }}
+      unarchive:
+        src: "https://github.com/{{ llama_swap_project }}/releases/download/v{{ llama_swap_version }}/{{ llama_swap_artifact }}"
+        dest: "{{ llama_swap_tar_dir }}"
+        remote_src: yes
+        creates: "{{ llama_swap_final_dir }}"
+      register: swap_unarchive_result
+    - name: Move extracted directory to versioned path
+      command: "mv {{ llama_swap_tar_dir }}/{{ llama_swap_artifact | regex_replace('.tar.gz$', '') }} {{ llama_swap_final_dir }}"
+      when: swap_unarchive_result is changed
+    - name: Create latest symlink
+      file:
+        src: "{{ llama_swap_final_dir }}"
+        path: "{{ llama_swap_install_dir }}/latest"
+        state: link
+    - name: Create executable symlink
+      file:
+        src: "{{ llama_swap_install_dir }}/latest/llama-swap"
+        dest: "{{ ansible_env.HOME }}/.local/bin/llama-swap"
+        state: link
+  when: not swap_binary_stat.stat.exists
   tags:
     - llama-swap
     - ai
