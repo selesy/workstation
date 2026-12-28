@@ -31,7 +31,6 @@
     src: "/home/smoyer1/.local/bin/pig"
     dest: "/home/smoyer1/.local/bin/pi"
     state: "link"
-    mode: "0777"
   tags:
     - "pig"
     - "ai"
@@ -41,7 +40,18 @@
     src: "/home/smoyer1/.pig"
     dest: "/home/smoyer1/.pi"
     state: "link"
-    mode: "06444"
+  tags:
+    - "pig"
+    - "ai"
+
+- name: "Ensure pig directories have correct ownership and permissions"
+  ansible.builtin.file:
+    path: "/home/smoyer1/.pig"
+    state: directory
+    owner: smoyer1
+    group: smoyer1
+    mode: "0755"
+    recurse: true
   tags:
     - "pig"
     - "ai"
