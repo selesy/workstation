@@ -220,6 +220,11 @@
         dest: "{{ llama_swap_opt_dir }}/latest"
         state: link
 
+    - name: Remove any existing llama-swap binary from user local bin
+      ansible.builtin.file:
+        path: "{{ llama_swap_bin_dir }}/llama-swap"
+        state: absent
+
     - name: Link llama-swap executable into user local bin
       ansible.builtin.file:
         src: "{{ llama_swap_opt_dir }}/latest/llama-swap"
