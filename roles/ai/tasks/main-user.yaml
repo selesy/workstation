@@ -161,19 +161,17 @@
 # 2. llama-swap Installation & Setup
 # ==========================================
 
-- name: Define llama-swap release variables
+- name: Define llama-swap user install variables
   set_fact:
-    llama_swap_key: "llama-swap"
-    llama_swap_title: "llama-swap"
-    llama_swap_project: "mostlygeek/llama-swap"
-    llama_swap_artifact: "llama-swap_latest_linux_amd64.tar.gz"
+    llama_swap_opt_dir: "{{ ansible_env.HOME }}/.local/opt/llama-swap"
+    llama_swap_bin_dir: "{{ ansible_env.HOME }}/.local/bin"
   tags:
     - llama-swap
     - ai
 
 - name: Resolve llama-swap latest release tag
   uri:
-    url: "https://github.com/{{ llama_swap_project }}/releases/latest"
+    url: "https://github.com/mostlygeek/llama-swap/releases/latest"
     method: GET
     follow_redirects: none
     status_code: 302
@@ -191,56 +189,42 @@
     - llama-swap
     - ai
 
-- name: Update artifact filename with resolved version
-  set_fact:
-    llama_swap_artifact: "llama-swap_{{ llama_swap_version }}_linux_amd64.tar.gz"
-  changed_when: false
-  tags:
-    - llama-swap
-    - ai
-
-- name: Check if llama-swap is already installed at latest version
+- name: Check if llama-swap latest version is already installed
   stat:
-    path: "/opt/{{ llama_swap_key }}/{{ llama_swap_version }}/llama-swap"
+    path: "{{ llama_swap_opt_dir }}/v{{ llama_swap_version }}/llama-swap"
   register: swap_binary_stat
   changed_when: false
   tags:
     - llama-swap
     - ai
 
-- name: Download and install llama-swap release
+- name: Install llama-swap latest release
+  when: not swap_binary_stat.stat.exists
   block:
-    - name: Calculate installation directories
-      set_fact:
-        llama_swap_install_dir: "/opt/{{ llama_swap_key }}"
-        llama_swap_final_dir: "/opt/{{ llama_swap_key }}/{{ llama_swap_version }}"
-        llama_swap_tar_dir: "/opt/{{ llama_swap_key }}"
-    - name: Create installation directory
-      file:
-        path: "{{ llama_swap_tar_dir }}"
+    - name: Create llama-swap version directory
+      ansible.builtin.file:
+        path: "{{ llama_swap_opt_dir }}/v{{ llama_swap_version }}"
         state: directory
         mode: '0755'
-    - name: Download and unarchive llama-swap {{ llama_swap_version }}
-      unarchive:
-        src: "https://github.com/{{ llama_swap_project }}/releases/download/v{{ llama_swap_version }}/{{ llama_swap_artifact }}"
-        dest: "{{ llama_swap_tar_dir }}"
-        remote_src: yes
-        creates: "{{ llama_swap_final_dir }}"
-      register: swap_unarchive_result
-    - name: Move extracted directory to versioned path
-      command: "mv {{ llama_swap_tar_dir }}/{{ llama_swap_artifact | regex_replace('.tar.gz$', '') }} {{ llama_swap_final_dir }}"
-      when: swap_unarchive_result is changed
-    - name: Create latest symlink
-      file:
-        src: "{{ llama_swap_final_dir }}"
-        path: "{{ llama_swap_install_dir }}/latest"
+
+    - name: Download and unarchive llama-swap v{{ llama_swap_version }}
+      ansible.builtin.unarchive:
+        src: "https://github.com/mostlygeek/llama-swap/releases/download/v{{ llama_swap_version }}/llama-swap_{{ llama_swap_version }}_linux_amd64.tar.gz"
+        dest: "{{ llama_swap_opt_dir }}/v{{ llama_swap_version }}"
+        remote_src: true
+        creates: "{{ llama_swap_opt_dir }}/v{{ llama_swap_version }}/llama-swap"
+
+    - name: Point the latest symlink at the installed version
+      ansible.builtin.file:
+        src: "{{ llama_swap_opt_dir }}/v{{ llama_swap_version }}"
+        dest: "{{ llama_swap_opt_dir }}/latest"
         state: link
-    - name: Create executable symlink
-      file:
-        src: "{{ llama_swap_install_dir }}/latest/llama-swap"
-        dest: "{{ ansible_env.HOME }}/.local/bin/llama-swap"
+
+    - name: Link llama-swap executable into user local bin
+      ansible.builtin.file:
+        src: "{{ llama_swap_opt_dir }}/latest/llama-swap"
+        dest: "{{ llama_swap_bin_dir }}/llama-swap"
         state: link
-  when: not swap_binary_stat.stat.exists
   tags:
     - llama-swap
     - ai
