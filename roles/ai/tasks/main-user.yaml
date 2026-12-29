@@ -183,7 +183,7 @@
 
 - name: Check if llama-swap binary already installed
   stat:
-    path: "~/.local/bin/llama-swap"
+    path: "{{ ansible_env.HOME }}/.local/bin/llama-swap"
   register: swap_binary_stat
   changed_when: false
   failed_when: false
@@ -192,7 +192,7 @@
     - ai
 
 - name: Check if installed version matches latest
-  command: "~/.local/bin/llama-swap --version"
+  command: "{{ ansible_env.HOME }}/.local/bin/llama-swap --version"
   register: version_output
   changed_when: false
   failed_when: false
@@ -203,8 +203,8 @@
 
 - name: Set installed version fact
   set_fact:
-    installed_version: "{{ version_output.stdout_lines | select('search', 'version:') | first | regex_replace('version: v', '') }}"
-  when: swap_binary_stat.stat.exists
+    installed_version: "{{ version_output.stdout_lines | select('search', '^version: v') | first | regex_replace('^version: v([^ ]+).*$', '\\\\1') }}"
+  when: swap_binary_stat.stat.exists and version_output.rc == 0
   tags:
     - llama-swap
     - ai
@@ -228,9 +228,17 @@
     - name: Copy llama-swap binary into user local bin
       ansible.builtin.copy:
         src: "/tmp/llama-swap-install/llama-swap"
-        dest: "~/.local/bin/llama-swap"
+        dest: "{{ ansible_env.HOME }}/.local/bin/llama-swap"
         remote_src: true
-      mode: '0755'
+        mode: '0755'
+      register: swap_copy_result
+
+    - name: Restart llama-swap service when the binary changed
+      ansible.builtin.systemd_service:
+        name: llama-swap.service
+        state: restarted
+        scope: user
+      when: swap_copy_result is changed
 
 - name: Ensure llama-swap configuration directory exists
   ansible.builtin.file:
